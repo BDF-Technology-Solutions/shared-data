@@ -1,0 +1,16 @@
+{
+  "name": "shared-data-infra",
+  "version": "1.0.0",
+  "description": "GCP shared infrastructure: Cloud SQL auto-scheduler and Slack controls for BDF Technology Solutions.",
+  "main": "src/index.js",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node src/index.js"
+  },
+  "dependencies": {
+    "google-auth-library": "^9.0.0",
+    "googleapis": "^140.0.0"
+  }
+}
