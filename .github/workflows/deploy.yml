@@ -32,4 +32,5 @@ jobs:
             --entry-point sqlController \
             --region ${{ secrets.GCP_REGION }} \
             --project ${{ secrets.GCP_PROJECT_ID }} \
+            --service-account ${{ secrets.FUNCTION_SA_EMAIL }} \
             --set-env-vars "GCP_PROJECT_ID=${{ secrets.GCP_PROJECT_ID }},CLOUD_SQL_INSTANCE=${{ secrets.CLOUD_SQL_INSTANCE }},SLACK_SIGNING_SECRET=${{ secrets.SLACK_SIGNING_SECRET }},SLACK_BOT_TOKEN=${{ secrets.SLACK_BOT_TOKEN }},SCHEDULER_SECRET=${{ secrets.SCHEDULER_SECRET }}"
