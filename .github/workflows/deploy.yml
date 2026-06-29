@@ -34,3 +34,49 @@ jobs:
             --project ${{ secrets.GCP_PROJECT_ID }} \
             --service-account ${{ secrets.FUNCTION_SA_EMAIL }} \
             --set-env-vars "GCP_PROJECT_ID=${{ secrets.GCP_PROJECT_ID }},CLOUD_SQL_INSTANCE=${{ secrets.CLOUD_SQL_INSTANCE }},SLACK_SIGNING_SECRET=${{ secrets.SLACK_SIGNING_SECRET }},SLACK_BOT_TOKEN=${{ secrets.SLACK_BOT_TOKEN }},SCHEDULER_SECRET=${{ secrets.SCHEDULER_SECRET }},DB_HOST=${{ secrets.DB_HOST }},DB_PORT=${{ secrets.DB_PORT }},DB_USER=${{ secrets.DB_USER }},DB_PASSWORD=${{ secrets.DB_PASSWORD }}"
+
+      - name: Create or update Cloud Scheduler - Start DB (9am Mon-Fri)
+        run: |
+          FUNCTION_URL="https://${{ secrets.GCP_REGION }}-${{ secrets.GCP_PROJECT_ID }}.cloudfunctions.net/sql-controller"
+          gcloud scheduler jobs create http sql-start \
+            --schedule="0 9 * * 1-5" \
+            --uri="$FUNCTION_URL" \
+            --message-body='{"action":"start"}' \
+            --headers="Content-Type=application/json,x-scheduler-secret=${{ secrets.SCHEDULER_SECRET }}" \
+            --http-method=POST \
+            --time-zone="America/Argentina/Buenos_Aires" \
+            --location=${{ secrets.GCP_REGION }} \
+            --project=${{ secrets.GCP_PROJECT_ID }} \
+            --quiet 2>/dev/null || \
+          gcloud scheduler jobs update http sql-start \
+            --schedule="0 9 * * 1-5" \
+            --uri="$FUNCTION_URL" \
+            --message-body='{"action":"start"}' \
+            --headers="Content-Type=application/json,x-scheduler-secret=${{ secrets.SCHEDULER_SECRET }}" \
+            --http-method=POST \
+            --time-zone="America/Argentina/Buenos_Aires" \
+            --location=${{ secrets.GCP_REGION }} \
+            --project=${{ secrets.GCP_PROJECT_ID }}
+
+      - name: Create or update Cloud Scheduler - Stop DB (10pm daily)
+        run: |
+          FUNCTION_URL="https://${{ secrets.GCP_REGION }}-${{ secrets.GCP_PROJECT_ID }}.cloudfunctions.net/sql-controller"
+          gcloud scheduler jobs create http sql-stop \
+            --schedule="0 22 * * *" \
+            --uri="$FUNCTION_URL" \
+            --message-body='{"action":"stop"}' \
+            --headers="Content-Type=application/json,x-scheduler-secret=${{ secrets.SCHEDULER_SECRET }}" \
+            --http-method=POST \
+            --time-zone="America/Argentina/Buenos_Aires" \
+            --location=${{ secrets.GCP_REGION }} \
+            --project=${{ secrets.GCP_PROJECT_ID }} \
+            --quiet 2>/dev/null || \
+          gcloud scheduler jobs update http sql-stop \
+            --schedule="0 22 * * *" \
+            --uri="$FUNCTION_URL" \
+            --message-body='{"action":"stop"}' \
+            --headers="Content-Type=application/json,x-scheduler-secret=${{ secrets.SCHEDULER_SECRET }}" \
+            --http-method=POST \
+            --time-zone="America/Argentina/Buenos_Aires" \
+            --location=${{ secrets.GCP_REGION }} \
+            --project=${{ secrets.GCP_PROJECT_ID }}
