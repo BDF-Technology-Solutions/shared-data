@@ -4,7 +4,7 @@
   "description": "GCP shared infrastructure: Cloud SQL auto-scheduler and Slack controls for BDF Technology Solutions.",
   "main": "src/index.js",
   "engines": {
-    "node": ">=20"
+    "node": ">=22"
   },
   "scripts": {
     "start": "node src/index.js"
