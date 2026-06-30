@@ -197,10 +197,17 @@ exports.sqlController = async (req, res) => {
       // /db-status
       if (command === '/db-status') {
         const status = await getInstanceStatus();
-        const emoji = status === 'RUNNABLE' ? '🟢' : '🔴';
+        const statusMap = {
+          RUNNABLE:       { emoji: '🟢', label: 'Encendida' },
+          SUSPENDED:      { emoji: '🔴', label: 'Apagada' },
+          PENDING_CREATE: { emoji: '🟡', label: 'Creándose...' },
+          MAINTENANCE:    { emoji: '🟠', label: 'En mantenimiento' },
+          FAILED:         { emoji: '❌', label: 'Error' },
+        };
+        const { emoji, label } = statusMap[status] || { emoji: '⚪', label: status };
         return res.status(200).json({
           response_type: 'in_channel',
-          text: `${emoji} *Database status:* \`${status}\` — Instance: \`${INSTANCE_NAME}\``,
+          text: `${emoji} *Base de datos ${label}* — Instancia: \`${INSTANCE_NAME}\``,
         });
       }
 
